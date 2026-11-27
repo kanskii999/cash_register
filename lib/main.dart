@@ -9,11 +9,18 @@ void main() {
   const largeSizeExtra = 200;
 
   String name = 'Кайрат';
-  Map<String, int> menu = {
+  Map<String, int> coffeeMenu = {
     '0) Американо': 900,
     '1) Капучино': 1100,
     '2) Латте': 1150,
     '3) Эспрессо': 800,
+  };
+  Map<String, int> foodMenu = {
+    '0) Круассан с шоколадом': 850,
+    '1) Чизкейк': 1350,
+    '2) Сэндвич с курицей': 1450,
+    '3) Шоколадный маффин': 500,
+    '4) Ванильный эклер': 700,
   };
   List<String> additives = [
     '0) без добавок',
@@ -36,16 +43,21 @@ void main() {
       String drinkName = '';
       String sizeName = '';
       String additivesName = '';
+      int foodPrice = 0;
+      String foodName = '';
 
       print('Что желаете?\n');
-      print(menu);
+      coffeeMenu.forEach((drink, price) {
+        print('$drink - $price тенге');
+      });
+
       int drinkChoice = int.parse(stdin.readLineSync()!);
 
-      if (drinkChoice < 0 || drinkChoice >= menu.length) {
+      if (drinkChoice < 0 || drinkChoice >= coffeeMenu.length) {
         continue;
       }
-      String selectedKey = menu.keys.toList()[drinkChoice];
-      cupPrice += menu[selectedKey]!;
+      String selectedKey = coffeeMenu.keys.toList()[drinkChoice];
+      cupPrice += coffeeMenu[selectedKey]!;
       drinkName = selectedKey.substring(3);
       print(drinkName);
       print(cupPrice);
@@ -69,7 +81,11 @@ void main() {
       print(cupPrice);
 
       print('Не желаете добавить что-нибудь в кофе?\n');
-      print(additives);
+      print(additives.first);
+      additives.where((item) => !item.startsWith('0)')).forEach((item) {
+        print('$item - $additivePrice тенге');
+      });
+
       int additiveChoice = int.parse(stdin.readLineSync()!);
 
       if (additiveChoice >= 0 && additiveChoice < additives.length) {
@@ -89,6 +105,36 @@ void main() {
       receipt +=
           '$drinkName ($sizeName, $additivesName) x $quantityChoice шт. = $positionSum тг.\n';
       print(totalSum);
+
+      print('Не желаете чего-нибудь перекусить? (y/n)');
+      String? wantFood = stdin.readLineSync();
+      if (wantFood?.toLowerCase() == 'y') {
+        while (true) {
+          foodMenu.forEach((food, price) {
+            print('$food - $price тенге');
+          });
+          int foodChoice = int.parse(stdin.readLineSync()!);
+          if (foodChoice >= 0 && foodChoice < foodMenu.length) {
+            String selectedFood = foodMenu.keys.toList()[foodChoice];
+            foodPrice = foodMenu[selectedFood]!;
+            foodName = selectedFood.substring(3);
+          } else {
+            continue;
+          }
+
+          print('Сколько штук вы желаете?');
+          int foodQuantity = int.parse(stdin.readLineSync()!);
+          int foodSum = multiply(foodPrice, foodQuantity);
+          totalSum += foodSum;
+          receipt += '$foodName x $foodQuantity шт. = $foodSum тг.\n';
+
+          print('Что-нибудь еще из еды? (y/n)');
+          String? answerFood = stdin.readLineSync();
+          if (answerFood?.toLowerCase() != 'y') {
+            break;
+          }
+        }
+      }
 
       print('Еще что-нибудь желаете? (y/n)');
       String? answer1 = stdin.readLineSync();
@@ -131,13 +177,10 @@ void main() {
         while (true) {
           cash += int.parse(stdin.readLineSync()!);
           if (cash < totalSum) {
-            print(
-              'Внесенной суммы недостаточно. Пожалуйста, добавьте купюры или выберите оплату картой.',
-            );
+            print('Внесенной суммы недостаточно. Пожалуйста, добавьте купюры или выберите оплату картой.');
           } else if (cash >= totalSum) {
             returnCash = cash - totalSum.round();
-            paymentMethod1 =
-                'Оплата наличными\nВнесенная сумма: $cash тенге\nВаша сдача: $returnCash тенге';
+            paymentMethod1 = 'Оплата наличными\nВнесенная сумма: $cash тенге\nВаша сдача: $returnCash тенге';
             break;
           }
         }
@@ -171,6 +214,11 @@ void mainReceipt(
   double totalSum,
   String paymentMethod1,
 ) {
+  String line = '';
+  for (int i = 0; i < 25; i++) {
+    line += '=';
+  }
+
   print('''
 === ЧЕК: Coffee Break ===
 
@@ -183,7 +231,7 @@ $receipt
 $discount
 Итоговая сумма к оплате $totalSum
 $paymentMethod1
-=========================
+$line
   ''');
 }
 
