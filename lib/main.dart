@@ -1,6 +1,13 @@
 import 'dart:io';
 
 void main() {
+  const double loyaltyDiscountRate = 0.1;
+  const double standartDiscountRate = 0.05;
+  const double standartDiscountTreshold = 5000;
+  const additivePrice = 150;
+  const mediumSizeExtra = 100;
+  const largeSizeExtra = 200;
+
   String name = 'Кайрат';
   Map<String, int> menu = {
     '0) Американо': 900,
@@ -34,34 +41,29 @@ void main() {
       print(menu);
       int drinkChoice = int.parse(stdin.readLineSync()!);
 
-      if (drinkChoice == 0) {
-        cupPrice += menu['0) Американо']!;
-      } else if (drinkChoice == 1) {
-        cupPrice += menu['1) Капучино']!;
-      } else if (drinkChoice == 2) {
-        cupPrice += menu['2) Латте']!;
-      } else if (drinkChoice == 3) {
-        cupPrice += menu['3) Эспрессо']!;
-      } else {
+      if (drinkChoice < 0 || drinkChoice >= menu.length) {
         continue;
       }
-
-      drinkName += menu.keys.toList()[drinkChoice].substring(3);
+      String selectedKey = menu.keys.toList()[drinkChoice];
+      cupPrice += menu[selectedKey]!;
+      drinkName = selectedKey.substring(3);
       print(drinkName);
       print(cupPrice);
 
       print('Какой размер кофе вам нужен?\n');
-      print('0) S, 1) M (+100 тенге), 2) L (+200 тенге)');
+      print(
+        '0) S, 1) M (+$mediumSizeExtra тенге), 2) L (+$largeSizeExtra тенге)',
+      );
       int sizeChoice = int.parse(stdin.readLineSync()!);
 
       if (sizeChoice == 0) {
         cupPrice += 0;
         sizeName = 'S';
       } else if (sizeChoice == 1) {
-        cupPrice += 100;
+        cupPrice += mediumSizeExtra;
         sizeName = 'M';
       } else if (sizeChoice == 2) {
-        cupPrice += 200;
+        cupPrice += largeSizeExtra;
         sizeName = 'L';
       }
       print(cupPrice);
@@ -70,19 +72,13 @@ void main() {
       print(additives);
       int additiveChoice = int.parse(stdin.readLineSync()!);
 
-      if (additiveChoice == 0) {
-        cupPrice += 0;
-        additivesName = 'без добавок';
-      } else if (additiveChoice == 1) {
-        cupPrice += 150;
-        additivesName = 'карамель';
-      } else if (additiveChoice == 2) {
-        cupPrice += 150;
-        additivesName = 'миндальное молоко';
-      } else if (additiveChoice == 3) {
-        cupPrice += 150;
-        additivesName = 'сироп';
+      if (additiveChoice >= 0 && additiveChoice < additives.length) {
+        additivesName = additives[additiveChoice].substring(3);
+        if (additiveChoice != 0) {
+          cupPrice += additivePrice;
+        }
       }
+
       print(cupPrice);
 
       print('Сколько стаканов вы хотите?');
@@ -105,14 +101,14 @@ void main() {
     String? answer2 = stdin.readLineSync();
 
     if (answer2?.toLowerCase() == 'y') {
-      totalSum -= totalSum / 10;
+      totalSum -= loyaltyDiscountRate * totalSum;
       loyalty = true;
-      discount = 'Ваша скидка 10%';
+      discount = 'Ваша скидка ${(loyaltyDiscountRate * 100).round()}%';
       print(receipt);
       print('Итоговая сумма к оплате $totalSum тенге');
-    } else if (totalSum >= 5000) {
-      totalSum -= totalSum / 20;
-      discount = 'Ваша скидка 5%';
+    } else if (totalSum >= standartDiscountTreshold) {
+      totalSum -= standartDiscountRate * totalSum;
+      discount = 'Ваша скидка ${(standartDiscountRate * 100).round()}%';
       print(receipt);
       print('Итоговая сумма к оплате $totalSum тенге');
     } else {
